@@ -179,15 +179,27 @@ class AgentLoop:
             "- read_file(path: str)\n"
             "- write_file(path: str, content: str)\n"
             "- run_pytest()\n"
-            "When editing a file with write_file, always provide the complete file content.\n"
+            "Current file contents are already provided below. Do NOT just re-read files — "
+            "if code changes are needed, call write_file with the complete updated file content.\n"
             "Set run_verification=true whenever you modify code or want pytest to validate the task."
         )
+        files = self.tools.list_files()
         ctx = self.memory.build_working_context(
             plan=state.plan,
             active_task=task,
             last_verification=state.last_verification,
-            workspace_files=self.tools.list_files(),
+            workspace_files=files,
         )
+
+        # Подкладываем актуальный код песочницы, чтобы модель не была «слепой»
+        snapshots: list[str] = []
+        for rel_path in files:
+            res = self.tools.read_file(rel_path)
+            if res.ok:
+                snapshots.append(f"--- FILE: {rel_path} ---\n{res.output}")
+        if snapshots:
+            ctx += "\n\nCURRENT FILE CONTENTS:\n" + "\n\n".join(snapshots)
+
         return self.llm.complete_structured(
             system_prompt=system_prompt,
             user_prompt=ctx,
