@@ -1,0 +1,50 @@
+name: Agent Harness CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-harness:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install package
+        run: pip install -e .
+
+      - name: Compile check
+        run: python -m compileall -q harness main.py
+
+      - name: Run deterministic harness E2E (Goal -> Plan -> Replan -> Done)
+        run: |
+          python main.py --demo-mode --reset-demo --no-ui | tee harness_run.log
+          grep -q "Final Phase: DONE" harness_run.log
+
+      - name: Verify generated artifacts & sandbox tests
+        run: |
+          test -f demo_sandbox/.harness/PLAN.md
+          test -f demo_sandbox/.harness/plan.json
+          test -f demo_sandbox/.harness/trace.jsonl
+          pytest -q demo_sandbox
+
+      - name: Upload harness artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-run-artifacts
+          path: |
+            demo_sandbox/.harness/PLAN.md
+            demo_sandbox/.harness/plan.json
+            demo_sandbox/.harness/trace.jsonl
+            harness_run.log
