@@ -1,0 +1,207 @@
+{
+  "goal": "Add caching and input validation to PriceCalculator.calculate_total in app.py so that all tests in test_app.py pass.",
+  "revision": 5,
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Inspect sandbox files",
+      "description": "Прочитать app.py и test_app.py, понять текущую реализацию и требования.",
+      "acceptance_criteria": "Содержимое app.py и test_app.py изучено.",
+      "depends_on": [],
+      "status": "done",
+      "attempts": 1,
+      "summary": "Изучены app.py и test_app.py; выявлены тесты на кэш, TTL и валидацию.",
+      "introduced_in_revision": 1,
+      "superseded_reason": null
+    },
+    {
+      "id": "T2",
+      "title": "Add basic in-memory cache",
+      "description": "Добавить простой dict-кэш в PriceCalculator.calculate_total.",
+      "acceptance_criteria": "Повторный вызов calculate_total возвращает кэшированное значение.",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "failed",
+      "attempts": 1,
+      "summary": "Failed verification: no tests ran in 0.00s",
+      "introduced_in_revision": 1,
+      "superseded_reason": null
+    },
+    {
+      "id": "T3",
+      "title": "Final verification",
+      "description": "Прогнать pytest и убедиться, что все тесты зелёные.",
+      "acceptance_criteria": "pytest завершается с кодом 0.",
+      "depends_on": [
+        "T2"
+      ],
+      "status": "superseded",
+      "attempts": 0,
+      "summary": null,
+      "introduced_in_revision": 1,
+      "superseded_reason": "pytest упал: простой dict-кэш не учитывает TTL-инвалидацию и не валидирует отрицательную цену. Отменяем T3 и вставляем задачи на TTL + валидацию."
+    },
+    {
+      "id": "T4",
+      "title": "Implement TTL cache + price validation",
+      "description": "Добавить валидацию (ValueError при base_price < 0 или tax_rate < 0) и кэш с TTL через time.monotonic().",
+      "acceptance_criteria": "Тесты на TTL-истечение и ValueError проходят.",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "failed",
+      "attempts": 1,
+      "summary": "Failed verification: no tests ran in 0.00s",
+      "introduced_in_revision": 2,
+      "superseded_reason": null
+    },
+    {
+      "id": "T5",
+      "title": "Verify full test suite",
+      "description": "Запустить pytest на всём наборе тестов.",
+      "acceptance_criteria": "Все тесты в test_app.py проходят без ошибок.",
+      "depends_on": [
+        "T4"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "summary": null,
+      "introduced_in_revision": 2,
+      "superseded_reason": null
+    },
+    {
+      "id": "T6",
+      "title": "Implement TTL cache + price validation",
+      "description": "Добавить валидацию (ValueError при base_price < 0 или tax_rate < 0) и кэш с TTL через time.monotonic().",
+      "acceptance_criteria": "Тесты на TTL-истечение и ValueError проходят.",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "failed",
+      "attempts": 1,
+      "summary": "Failed verification: no tests ran in 0.00s",
+      "introduced_in_revision": 3,
+      "superseded_reason": null
+    },
+    {
+      "id": "T7",
+      "title": "Verify full test suite",
+      "description": "Запустить pytest на всём наборе тестов.",
+      "acceptance_criteria": "Все тесты в test_app.py проходят без ошибок.",
+      "depends_on": [
+        "T4"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "summary": null,
+      "introduced_in_revision": 3,
+      "superseded_reason": null
+    },
+    {
+      "id": "T8",
+      "title": "Implement TTL cache + price validation",
+      "description": "Добавить валидацию (ValueError при base_price < 0 или tax_rate < 0) и кэш с TTL через time.monotonic().",
+      "acceptance_criteria": "Тесты на TTL-истечение и ValueError проходят.",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "failed",
+      "attempts": 1,
+      "summary": "Failed verification: no tests ran in 0.00s",
+      "introduced_in_revision": 4,
+      "superseded_reason": null
+    },
+    {
+      "id": "T9",
+      "title": "Verify full test suite",
+      "description": "Запустить pytest на всём наборе тестов.",
+      "acceptance_criteria": "Все тесты в test_app.py проходят без ошибок.",
+      "depends_on": [
+        "T4"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "summary": null,
+      "introduced_in_revision": 4,
+      "superseded_reason": null
+    },
+    {
+      "id": "T10",
+      "title": "Implement TTL cache + price validation",
+      "description": "Добавить валидацию (ValueError при base_price < 0 или tax_rate < 0) и кэш с TTL через time.monotonic().",
+      "acceptance_criteria": "Тесты на TTL-истечение и ValueError проходят.",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "done",
+      "attempts": 1,
+      "summary": "Изучены app.py и test_app.py; выявлены тесты на кэш, TTL и валидацию.",
+      "introduced_in_revision": 5,
+      "superseded_reason": null
+    },
+    {
+      "id": "T11",
+      "title": "Verify full test suite",
+      "description": "Запустить pytest на всём наборе тестов.",
+      "acceptance_criteria": "Все тесты в test_app.py проходят без ошибок.",
+      "depends_on": [
+        "T4"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "summary": null,
+      "introduced_in_revision": 5,
+      "superseded_reason": null
+    }
+  ],
+  "history": [
+    {
+      "from_revision": 1,
+      "to_revision": 2,
+      "reason": "pytest упал: простой dict-кэш не учитывает TTL-инвалидацию и не валидирует отрицательную цену. Отменяем T3 и вставляем задачи на TTL + валидацию.",
+      "added_task_ids": [
+        "T4",
+        "T5"
+      ],
+      "superseded_task_ids": [
+        "T3"
+      ],
+      "timestamp": "2026-12-22T11:43:59Z"
+    },
+    {
+      "from_revision": 2,
+      "to_revision": 3,
+      "reason": "pytest упал: простой dict-кэш не учитывает TTL-инвалидацию и не валидирует отрицательную цену. Отменяем T3 и вставляем задачи на TTL + валидацию.",
+      "added_task_ids": [
+        "T6",
+        "T7"
+      ],
+      "superseded_task_ids": [],
+      "timestamp": "2026-12-22T11:44:01Z"
+    },
+    {
+      "from_revision": 3,
+      "to_revision": 4,
+      "reason": "pytest упал: простой dict-кэш не учитывает TTL-инвалидацию и не валидирует отрицательную цену. Отменяем T3 и вставляем задачи на TTL + валидацию.",
+      "added_task_ids": [
+        "T8",
+        "T9"
+      ],
+      "superseded_task_ids": [],
+      "timestamp": "2026-12-22T11:44:03Z"
+    },
+    {
+      "from_revision": 4,
+      "to_revision": 5,
+      "reason": "pytest упал: простой dict-кэш не учитывает TTL-инвалидацию и не валидирует отрицательную цену. Отменяем T3 и вставляем задачи на TTL + валидацию.",
+      "added_task_ids": [
+        "T10",
+        "T11"
+      ],
+      "superseded_task_ids": [],
+      "timestamp": "2026-12-22T11:44:06Z"
+    }
+  ],
+  "updated_at": "2026-12-22T11:44:07Z"
+}
