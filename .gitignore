@@ -1,0 +1,19 @@
+# Окружение и секреты
+.env
+.venv/
+venv/
+
+# Python кэш и сборка
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Артефакты прогонов harness
+demo_sandbox/.harness/
+
+# IDE и ОС
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

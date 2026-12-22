@@ -84,8 +84,9 @@ class Planner:
         plan.revision = new_rev
 
         superseded_ids: list[str] = []
+        target_superseded = set(resp.superseded_task_ids) | {failed_task.id}
         for task in plan.tasks:
-            if task.id in resp.superseded_task_ids and task.status in (
+            if task.id in target_superseded and task.status in (
                 TaskStatus.PENDING,
                 TaskStatus.FAILED,
             ):
