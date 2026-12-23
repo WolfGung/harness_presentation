@@ -176,15 +176,17 @@ class LLMClient:
         if response_model is ActResponse:
             self._demo_act_step += 1
 
-            # Шаг 1 (T1): читаем файлы
+            # Шаг 1 (T1): читаем файлы и подгружаем нужный скилл
             if "id: T1" in user_prompt:
                 return ActResponse(
-                    thought="Сначала прочитаю app.py и test_app.py, чтобы увидеть контракт PriceCalculator.",
+                    thought="Прочитаю app.py и test_app.py и подгружу скилл ttl_caching для контекста.",
                     tool_calls=[
                         ToolCallSpec(tool="read_file", args={"path": "app.py"}),
                         ToolCallSpec(tool="read_file", args={"path": "test_app.py"}),
+                        ToolCallSpec(tool="load_skill", args={"name": "ttl_caching"}),
+                        ToolCallSpec(tool="load_skill", args={"name": "python_validation"})
                     ],
-                    task_summary="Изучены app.py и test_app.py; выявлены тесты на кэш, TTL и валидацию.",
+                    task_summary="Изучены app.py, test_app.py и подгружен скилл ttl_caching.",
                     run_verification=False,
                 )  # type: ignore[return-value]
 

@@ -105,7 +105,6 @@ class HarnessDashboard:
         short_goal = state.goal.splitlines()[0].lstrip("# ").strip()
         body.append("Goal: ", style="bold cyan")
         body.append(short_goal, style="white")
-        body.append(f"\nMode: {mode_label}  |  Sandbox: {self.config.sandbox_root.name}/", style="dim")
         skills_str = ", ".join(state.loaded_skills) if state.loaded_skills else "none"
         body.append(
             f"\nMode: {mode_label}  |  Sandbox: {self.config.sandbox_root.name}/  |  Skills: {skills_str}",
