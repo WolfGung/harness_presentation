@@ -11,9 +11,11 @@ from pydantic import BaseModel, ValidationError
 from harness.config import HarnessConfig
 from harness.models import (
     ActResponse,
+    DreamReport,
     InitialPlanResponse,
     PlannedTaskDraft,
     ReplanResponse,
+    ReviewVerdict,
     ToolCallSpec,
 )
 
@@ -256,5 +258,21 @@ class LLMClient:
                 task_summary="Все тесты пройдены, цель выполнена.",
                 run_verification=True,
             )  # type: ignore[return-value]
-
+        if response_model is ReviewVerdict:
+            return ReviewVerdict(
+                approved=True,
+                summary="Adversarial review passed: TTL uses time.monotonic(), validation raises ValueError, types are annotated.",
+                issues=[],
+            )  # type: ignore[return-value]
+        if response_model is DreamReport:
+            return DreamReport(
+                summary="Consolidated 1 replan cycle into reusable memory for future runs.",
+                lessons=[
+                    "Always load ttl_caching and python_validation skills before editing PriceCalculator.",
+                    "Run pytest and StructuralLinter together so CONSTITUTION.md rules are enforced early.",
+                ],
+                recurring_mistakes=[
+                    "Implementing plain dict cache without TTL expiration or negative input checks.",
+                ],
+            )  # type: ignore[return-value]
         raise ValueError(f"Unsupported demo response model: {response_model}")

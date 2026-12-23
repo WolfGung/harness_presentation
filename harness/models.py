@@ -27,6 +27,8 @@ class LoopPhase(str, Enum):
     REPLAN = "REPLAN"
     DONE = "DONE"
     ESCALATED = "ESCALATED"
+    REVIEW = "REVIEW"
+    DREAM = "DREAM"
 
 
 class Task(BaseModel):
@@ -151,7 +153,21 @@ class TraceEvent(BaseModel):
     task_id: str | None = None
     message: str
     payload: dict[str, Any] = Field(default_factory=dict)
+    schema_version: str = "1.0"
 
+class ReviewVerdict(BaseModel):
+    """Вердикт независимого adversarial-ревьюера со свежим контекстом."""
+
+    approved: bool
+    summary: str
+    issues: list[str] = Field(default_factory=list)
+
+class DreamReport(BaseModel):
+    """Результат out-of-band консолидации памяти (Dreaming) после прогона."""
+
+    lessons: list[str] = Field(default_factory=list)
+    recurring_mistakes: list[str] = Field(default_factory=list)
+    summary: str = ""
 
 class LoopState(BaseModel):
     goal: str
@@ -163,3 +179,5 @@ class LoopState(BaseModel):
     plan: Plan | None = None
     last_verification: VerificationResult | None = None
     last_error: str | None = None
+    loaded_skills: list[str] = Field(default_factory=list)
+    last_review: ReviewVerdict | None = None

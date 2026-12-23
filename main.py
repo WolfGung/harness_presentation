@@ -37,6 +37,9 @@ def reset_demo_sandbox(sandbox_root: Path) -> None:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Agentic Harness CLI")
     parser.add_argument("--goal", type=str, default=DEFAULT_GOAL, help="Цель для агента")
+    parser.add_argument("--ticket", type=str, default=None, help="Путь к файлу тикета-спеки (.md)")
+    parser.add_argument("--factory", action="store_true", help="Outer Loop: обработать все тикеты из tickets/")
+    parser.add_argument("--dream", action="store_true", help="Запустить Dreaming (trace.jsonl -> LESSONS.md)")
     parser.add_argument("--sandbox", type=str, default="demo_sandbox", help="Путь к песочнице")
     parser.add_argument("--model", type=str, default=None, help="Переопределить модель OpenRouter")
     parser.add_argument("--demo-mode", action="store_true", help="Детерминированный режим без сети")
@@ -56,6 +59,10 @@ def main() -> None:
     if args.reset_demo:
         reset_demo_sandbox(config.sandbox_root)
 
+    goal = args.goal
+    if args.ticket:
+        goal = Path(args.ticket).read_text(encoding="utf-8").strip()
+
     console = Console()
 
     if args.no_ui:
@@ -64,14 +71,22 @@ def main() -> None:
             print(f"[step={state.step} rev=v{rev} {state.phase.value}] {msg}")
 
         loop = AgentLoop(config=config, on_update=simple_log)
-        final_state = loop.run(args.goal)
+        if args.factory:
+            results = loop.run_factory(enable_dream=args.dream)
+            final_state = results[-1][1] if results else LoopState(goal="No tickets found")
+        else:
+            final_state = loop.run(goal, enable_dream=args.dream)
     else:
         dashboard = HarnessDashboard(config=config)
-        initial = LoopState(goal=args.goal)
+        initial = LoopState(goal=goal)
         dashboard.start(initial)
         try:
             loop = AgentLoop(config=config, on_update=dashboard.on_update)
-            final_state = loop.run(args.goal)
+            if args.factory:
+                results = loop.run_factory(enable_dream=args.dream)
+                final_state = results[-1][1] if results else initial
+            else:
+                final_state = loop.run(goal, enable_dream=args.dream)
             input()  # Держим финальный экран до нажатия Enter
         except KeyboardInterrupt:
             final_state = initial
@@ -81,6 +96,8 @@ def main() -> None:
     console.print(f"\n[bold]Final Phase:[/bold] {final_state.phase.value}")
     console.print(f"[bold]Plan artifact:[/bold] {config.plan_md_path}")
     console.print(f"[bold]Trace artifact:[/bold] {config.trace_path}")
+    if args.dream:
+        console.print(f"[bold]Memory artifact:[/bold] {config.lessons_path}")
 
 
 if __name__ == "__main__":

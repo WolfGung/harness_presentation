@@ -95,19 +95,25 @@ class Planner:
                 superseded_ids.append(task.id)
 
         existing_ids = {t.id for t in plan.tasks}
+        done_ids = {t.id for t in plan.tasks if t.status == TaskStatus.DONE}
         added_ids: list[str] = []
+
         for draft in resp.new_tasks:
             new_id = draft.id
             if new_id in existing_ids:
                 new_id = f"T{len(existing_ids) + 1}"
             existing_ids.add(new_id)
+
+            # Санитайзер графа: оставляем только DONE-задачи и уже добавленные в этом реплане
+            valid_deps = [d for d in draft.depends_on if d in done_ids or d in added_ids]
+
             plan.tasks.append(
                 Task(
                     id=new_id,
                     title=draft.title,
                     description=draft.description,
                     acceptance_criteria=draft.acceptance_criteria,
-                    depends_on=draft.depends_on,
+                    depends_on=valid_deps,
                     introduced_in_revision=new_rev,
                 )
             )

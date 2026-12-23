@@ -7,12 +7,25 @@ from harness.models import LoopPhase, Plan, Task, TaskStatus, TraceEvent, Verifi
 
 
 class MemoryManager:
-    """Управляет сжатым рабочим контекстом для LLM и полным audit-логом в trace.jsonl."""
+    """Управляет сжатым рабочим контекстом, RO/RW-памятью и полным audit-логом в trace.jsonl."""
 
     def __init__(self, config: HarnessConfig) -> None:
         self.config = config
         self.config.state_dir.mkdir(parents=True, exist_ok=True)
+        self.config.memory_dir.mkdir(parents=True, exist_ok=True)
         self.events: list[TraceEvent] = []
+
+    def read_constitution(self) -> str:
+        """Read-Only инженерная конституция проекта."""
+        if not self.config.constitution_path.exists():
+            return ""
+        return self.config.constitution_path.read_text(encoding="utf-8").strip()
+
+    def read_lessons(self) -> str:
+        """Read-Write долговременная память уроков (обновляется через Dreaming)."""
+        if not self.config.lessons_path.exists():
+            return ""
+        return self.config.lessons_path.read_text(encoding="utf-8").strip()
 
     def record(
         self,
@@ -40,6 +53,8 @@ class MemoryManager:
         active_task: Task | None,
         last_verification: VerificationResult | None = None,
         workspace_files: list[str] | None = None,
+        available_skills: list[str] | None = None,
+        loaded_skills_content: dict[str, str] | None = None,
     ) -> str:
         """Собирает компактный контекст без раздувания окна старыми логами."""
         sections: list[str] = [
@@ -47,11 +62,31 @@ class MemoryManager:
             f"PLAN REVISION: v{plan.revision}",
         ]
 
+        constitution = self.read_constitution()
+        if constitution:
+            sections.append(f"ENGINEERING CONSTITUTION (READ-ONLY, BINDING):\n{constitution}")
+
+        lessons = self.read_lessons()
+        if lessons:
+            sections.append(f"MEMORY / PAST LESSONS:\n{lessons}")
+
+        if available_skills:
+            sections.append(
+                "AVAILABLE SKILLS (call load_skill(name) if needed): "
+                + ", ".join(available_skills)
+            )
+
+        if loaded_skills_content:
+            skill_blocks = [
+                f"--- SKILL: {name} ---\n{text}"
+                for name, text in loaded_skills_content.items()
+            ]
+            sections.append("LOADED SKILLS:\n" + "\n\n".join(skill_blocks))
+
         if workspace_files is not None:
             files_str = ", ".join(workspace_files) if workspace_files else "(empty)"
             sections.append(f"WORKSPACE FILES: {files_str}")
 
-        # Схлопнутая история завершённых и отменённых задач
         completed = [t for t in plan.tasks if t.status == TaskStatus.DONE]
         if completed:
             lines = [f"- {t.id} ({t.title}): {t.summary or 'done'}" for t in completed]
@@ -65,7 +100,6 @@ class MemoryManager:
             ]
             sections.append("SUPERSEDED TASKS:\n" + "\n".join(lines))
 
-        # Оставшиеся задачи
         pending = [t for t in plan.tasks if t.status == TaskStatus.PENDING]
         if pending:
             lines = [f"- {t.id}: {t.title} (depends_on={t.depends_on})" for t in pending]

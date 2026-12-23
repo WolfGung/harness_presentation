@@ -12,6 +12,7 @@ class HarnessConfig:
     """Конфигурация и защитные лимиты агентского контура."""
 
     # Пути
+    project_root: Path = field(default_factory=lambda: Path.cwd().resolve())
     sandbox_root: Path = field(default_factory=lambda: Path("demo_sandbox").resolve())
     state_dir_name: str = ".harness"
 
@@ -24,14 +25,15 @@ class HarnessConfig:
     temperature: float = 0.1
 
     # Режим работы
-    demo_mode: bool = False  # True -> детерминированный локальный сценарий без сети
+    demo_mode: bool = False
 
-    # Guardrails (защита от бесконечных циклов и деградации)
+    # Guardrails
     max_steps: int = 20
     max_replans: int = 4
     max_attempts_per_task: int = 2
     max_tokens_budget: int = 120_000
     command_timeout_sec: int = 20
+    max_stdout_bytes: int = 64_000
 
     # Команда верификации по умолчанию
     verify_command: str = "pytest -q"
@@ -52,6 +54,26 @@ class HarnessConfig:
     def trace_path(self) -> Path:
         return self.state_dir / "trace.jsonl"
 
+    @property
+    def memory_dir(self) -> Path:
+        return self.state_dir / "memory"
+
+    @property
+    def lessons_path(self) -> Path:
+        return self.memory_dir / "LESSONS.md"
+
+    @property
+    def constitution_path(self) -> Path:
+        return self.project_root / "specs" / "CONSTITUTION.md"
+
+    @property
+    def skills_dir(self) -> Path:
+        return self.project_root / "skills"
+
+    @property
+    def tickets_dir(self) -> Path:
+        return self.project_root / "tickets"
+
     @classmethod
     def from_env(
         cls,
@@ -68,6 +90,7 @@ class HarnessConfig:
         app_name = os.getenv("OPENROUTER_APP_NAME", "agent-harness-demo").strip()
 
         return cls(
+            project_root=Path.cwd().resolve(),
             sandbox_root=Path(sandbox_root).resolve(),
             api_key=api_key,
             base_url=base_url,

@@ -20,6 +20,8 @@ PHASE_STYLES = {
     LoopPhase.REPLAN: "bold red",
     LoopPhase.DONE: "bold green",
     LoopPhase.ESCALATED: "bold white on red",
+    LoopPhase.REVIEW: "bold bright_cyan",
+    LoopPhase.DREAM: "bold bright_magenta",
 }
 
 TASK_STATUS_RENDER = {
@@ -100,9 +102,15 @@ class HarnessDashboard:
         )
 
         body = Text()
+        short_goal = state.goal.splitlines()[0].lstrip("# ").strip()
         body.append("Goal: ", style="bold cyan")
-        body.append(state.goal, style="white")
+        body.append(short_goal, style="white")
         body.append(f"\nMode: {mode_label}  |  Sandbox: {self.config.sandbox_root.name}/", style="dim")
+        skills_str = ", ".join(state.loaded_skills) if state.loaded_skills else "none"
+        body.append(
+            f"\nMode: {mode_label}  |  Sandbox: {self.config.sandbox_root.name}/  |  Skills: {skills_str}",
+            style="dim",
+        )
 
         return Panel(body, title=title, border_style="cyan")
 
